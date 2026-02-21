@@ -61,8 +61,13 @@ export const requireAuth = async (req, res, next) => {
 
         next();
     } catch (error) {
-        console.error('[Auth Error]:', error);
-        return res.status(401).json({ success: false, error: 'Unauthorized: Session expired or invalid' });
+        console.error('[Auth Error]: Full Error Object:', error);
+        console.error('[Auth Error]: Message:', error.message);
+        return res.status(401).json({
+            success: false,
+            error: 'Unauthorized: Session expired or invalid',
+            debug: error.message
+        });
     }
 };
 

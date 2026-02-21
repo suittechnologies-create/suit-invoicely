@@ -29,18 +29,31 @@ const __dirname = path.dirname(__filename);
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // DB Connection
+const MONGO_URI = process.env.MONGO_URI || process.env.MONGODB_URI || "mongodb://localhost:27017/invoice_app";
 mongoose
-    .connect(process.env.MONGO_URI || "mongodb://localhost:27017/invoice_app")
+    .connect(MONGO_URI)
     .then(() => console.log("MongoDB Connected"))
     .catch((err) => console.error("MongoDB Connection Error:", err));
+
+// Ensure uploads directory exists
+import fs from 'fs';
+const uploadDir = path.join(__dirname, "uploads");
+if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+}
 
 // Routes
 app.use("/api/invoices", invoiceRouter);
 app.use("/api/business-profile", businessProfileRouter);
 
-// Health Check
-app.get("/", (req, res) => {
-    res.send("Invoice App Backend Running");
+// Global Error Handler
+app.use((err, req, res, next) => {
+    console.error(`[Global Error Handler]:`, err);
+    res.status(err.status || 500).json({
+        success: false,
+        message: err.message || "Internal Server Error",
+        error: process.env.NODE_ENV === 'development' ? err.stack : undefined
+    });
 });
 
 app.listen(PORT, "0.0.0.0", () => {
