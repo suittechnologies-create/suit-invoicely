@@ -4,6 +4,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
+import fs from 'fs';
 
 // Routes
 import invoiceRouter from "./routes/invoiceRouter.js";
@@ -36,7 +37,6 @@ mongoose
     .catch((err) => console.error("MongoDB Connection Error:", err));
 
 // Ensure uploads directory exists
-import fs from 'fs';
 const uploadDir = path.join(__dirname, "uploads");
 if (!fs.existsSync(uploadDir)) {
     fs.mkdirSync(uploadDir, { recursive: true });
